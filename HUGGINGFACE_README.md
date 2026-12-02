@@ -16,32 +16,42 @@ tags:
   - us-data
 pretty_name: US Housing Affordability Crisis by County
 size_categories:
-  - n<1K
+  - 1K<n<10K
 ---
 
 # US Housing Affordability Crisis by County
 
-3,222 US counties: rent burden, income ratios, minimum wage hours needed
-
-3,222 US counties with rent burden analysis, affordability calculations, and minimum wage comparisons derived from Census ACS 2022 data.
+A snapshot of 2022 Census ACS housing affordability metrics for 3,222 US counties, county equivalents, and Puerto Rico municipios. I combine rent burden, income, and tenure estimates with calculated affordability and minimum wage comparisons in one CSV.
 
 ## Dataset Structure
 
-See `demo_notebook.ipynb` for data exploration examples.
+`housing_crisis_merged.csv` contains 3,222 records and 16 columns, keyed by unique five-digit `fips` strings. Coverage includes Puerto Rico's 78 municipios. Fields cover renter counts, rent burden percentages, median gross rent, median household income, occupied housing tenure, and derived affordability and wage comparisons.
+
+See `demo_notebook.ipynb` for exploration examples and [the repository README](https://github.com/lukeslp/us-housing-affordability-dataset#data-sources) for source tables, field definitions, and provenance limits.
 
 ## Usage
 
 ```python
-from datasets import load_dataset
+import pandas as pd
 
-# Load the dataset
-dataset = load_dataset("lukeslp/us-housing-affordability-crisis")
+# Run from the repository directory; preserve leading zeros in county FIPS codes
+df = pd.read_csv('housing_crisis_merged.csv', dtype={'fips': str})
+print(f"Loaded {len(df):,} county records")
 
-# Or load from local files
-import json
-with open('data.json') as f:
-    data = json.load(f)
+# Counties where at least half of renters are reported as severely burdened
+severe = df[df['pct_rent_burdened_50plus'] >= 50]
+print(severe[['fips', 'county_name', 'pct_rent_burdened_50plus']])
 ```
+
+The example needs pandas. The notebook also uses matplotlib and seaborn with a Python 3 kernel.
+
+## Interpretation and limits
+
+`total_housing_units` counts occupied units from B25003, equal to `owner_occupied + renter_occupied` in every row; it excludes vacant housing. `total_renters` equals `renter_occupied` and counts households rather than individual people.
+
+`rent_to_income_ratio` is annualized median gross rent divided by median income for all households, multiplied by 100. It is distinct from renter household burden in B25070. The `affordability_category` labels use the ratio of medians, not the burden percentages.
+
+The original ACS product identifier, estimate variable IDs, extraction procedure, and B25070 burden denominators are not recorded. The merged file cannot establish whether the burden denominator excludes households with burden not computed. This snapshot has no time series or geographic coordinates. Minimum wage comparisons use a fixed $7.25 hourly wage, rounded to whole hours, and a 40-hour week; they do not reflect state or local wage differences.
 
 ## Citation
 
@@ -61,16 +71,9 @@ The Census Bureau publishes no median gross rent for ten sparsely populated coun
 
 ## Distribution
 
-- **GitHub**: [lukeslp/us-housing-affordability-crisis](https://github.com/lukeslp/us-housing-affordability-crisis)
+- **GitHub**: [lukeslp/us-housing-affordability-dataset](https://github.com/lukeslp/us-housing-affordability-dataset)
 - **Kaggle**: [lucassteuber/us-housing-affordability-crisis](https://www.kaggle.com/datasets/lucassteuber/us-housing-affordability-crisis)
-
-## Author
-
-**Luke Steuber**
-- Website: [lukesteuber.com](https://lukesteuber.com)
-- Bluesky: [@lukesteuber.com](https://bsky.app/profile/lukesteuber.com)
-- Email: luke@lukesteuber.com
 
 ## License
 
-CC-BY-4.0
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) for the compiled dataset. The source Census data is public domain; the derived fields are mine. See [LICENSE.md](https://github.com/lukeslp/us-housing-affordability-dataset/blob/main/LICENSE.md) for the notice and citation.
