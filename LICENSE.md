@@ -22,7 +22,7 @@ The following fields are computed from source data:
 
 ## Combined Dataset
 
-This compiled dataset is released under **CC-BY-4.0**.
+This compiled dataset is released under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). The [full legal text](https://creativecommons.org/licenses/by/4.0/legalcode) defines the license terms.
 
 When using this dataset, please cite:
 
